@@ -1,0 +1,11 @@
+{
+    "positiveCreds":{
+    "username":"trainingplaywright@gmail.com",
+    "password": "Welcome@04"
+    },
+    "negativeCreds":{
+     "username": "incorrectEmail",
+     "password": "Welcome@04"   
+    }
+
+}

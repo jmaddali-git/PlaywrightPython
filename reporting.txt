@@ -1,0 +1,17 @@
+html
+
+pip install pytest-html
+
+--html = report.html
+
+start report.html
+
+Allure
+
+pip install allure-pytest
+
+===DEBUG====
+
+headed
+SET PWDEBUG=0
+
