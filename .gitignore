@@ -1,0 +1,7 @@
+allure-results
+assets
+.pytest_cache
+report.html
+.env.dev
+.env.prod
+.env.test
