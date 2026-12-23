@@ -1,0 +1,78 @@
+on:
+  push:
+      branches:
+        - main
+  pull_request:
+      branches:
+        - main
+  workflow_dispatch:
+  Schedule:
+    - cron: '30 21 15 * *'  # Min hr day mnth week(sun=0)
+    - cron: '30 21 * * 4'  # Min hr day mnth week(sun=0)  UTC
+
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      nov3Usernmae: ${{vars.AMAZONUSERNAME}}
+      nov3Password: ${{secrets.AMAZONPW}}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: browser installation
+        run: playwright install
+      - name: run tests
+        run: pytest -v -s -n 6 --alluredir=allure-results
+      - name: install Allure commandline
+        if: always()
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip wget
+          wget https://github.com/allure-framework/allure2/releases/download/2.27.0/allure-2.27.0.zip
+          unzip allure-2.27.0.zip
+          sudo mv allure-2.27.0 /opt/allure
+          sudo ln -s /opt/allure/bin/allure /usr/bin/allure
+          allure --version
+
+      - name: Generate Allure Report
+        if: always()
+        run: |
+          allure generate allure-results -o allure-report --clean
+
+      - name: Deploy Allure Report to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-report
+
+      - name: Package Allure report
+        if: always()
+        run: |
+          python -c "from pathlib import Path; from zipfile import ZIP_DEFLATED, ZipFile; report = Path('allure-report'); files = list(report.rglob('*')) if report.exists() else []; archive = ZipFile('allure-report.zip', 'w', ZIP_DEFLATED); [archive.write(file, file.relative_to(report)) for file in files if file.is_file()]; archive.close()"
+
+      # - name: Send email notification
+      #   if: always()
+      #   uses: dawidd6/action-send-mail@v3
+      #   with:
+      #     server_address: ${{ secrets.SMTP_SERVER }}
+      #     server_port: ${{ secrets.SMTP_PORT }}
+      #     username: ${{ secrets.SMTP_USERNAME }}
+      #     password: ${{ secrets.SMTP_PASSWORD }}
+      #     subject: CICD report
+      #     to: ${{ vars.CICD_EMAIL_TO }}
+      #     from: ${{ secrets.SMTP_USERNAME }}
+      #     body: |
+      #       CI/CD workflow completed with status: ${{ job.status }}.
+      #       The Allure report is attached.
+      #     attachments: allure-report.zip
+
+      
