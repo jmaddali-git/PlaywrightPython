@@ -6,9 +6,9 @@ on:
       branches:
         - main
   workflow_dispatch:
-  Schedule:
+  schedule:
     - cron: '30 21 15 * *'  # Min hr day mnth week(sun=0)
-    - cron: '30 21 * * 4'  # Min hr day mnth week(sun=0)  UTC
+    - cron: '30 21 * * 4'   # Min hr day mnth week(sun=0)  UTC
 
 
 jobs:
